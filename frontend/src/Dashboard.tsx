@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, BookOpen, Wrench,
-  BriefcaseBusiness, GraduationCap, Monitor, ChevronDown, ChevronRight, Search
+  BriefcaseBusiness, Monitor, ChevronDown, ChevronRight, Search
 } from 'lucide-react';
 import InterviewerCard from './components/InterviewerCard';
 import styles from './Dashboard.module.css';
@@ -55,10 +55,6 @@ export default function Dashboard() {
             </div>
           )}
 
-          <a href="#" className={styles.navItem}>
-            <GraduationCap size={18} /> Education
-            <span className={styles.badge}>Get Started</span>
-          </a>
         </nav>
       </aside>
 
@@ -66,8 +62,6 @@ export default function Dashboard() {
         <header className={styles.header}>
           <span className={styles.headerLogo}></span>
           <div className={styles.headerRight}>
-            <span className={styles.subscriptionText}>Subscription</span>
-            <button className={styles.signupBtn}>Sign up — It's Free!</button>
           </div>
         </header>
 

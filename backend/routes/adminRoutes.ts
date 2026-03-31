@@ -137,4 +137,27 @@ router.get('/admin/analytics', protect, adminOnly, async (_req: Request, res: Re
   } catch (e: any) { res.status(500).json({ message: e.message }); }
 });
 
+// ── Reports ──
+router.get('/admin/report', protect, adminOnly, async (_req: Request, res: Response) => {
+  try {
+    const users = await User.find({}, '-password').sort({ createdAt: -1 });
+    const report = await Promise.all(users.map(async u => {
+      const results = await InterviewResult.find({ userId: u._id }, 'score communicationScore technicalScore confidenceScore date').sort({ date: -1 });
+      const avgScore = results.length ? Math.round(results.reduce((s, r) => s + (r.score || 0), 0) / results.length) : 0;
+      const avgComm  = results.length ? Math.round(results.reduce((s, r) => s + (r.communicationScore || 0), 0) / results.length) : 0;
+      const avgTech  = results.length ? Math.round(results.reduce((s, r) => s + (r.technicalScore || 0), 0) / results.length) : 0;
+      const avgConf  = results.length ? Math.round(results.reduce((s, r) => s + (r.confidenceScore || 0), 0) / results.length) : 0;
+      return {
+        name: u.name, email: u.email,
+        joinedAt: u.createdAt,
+        status: (u as any).blocked ? 'Blocked' : 'Active',
+        totalInterviews: results.length,
+        avgScore, avgComm, avgTech, avgConf,
+        lastInterview: results[0]?.date || null,
+      };
+    }));
+    res.json(report);
+  } catch (e: any) { res.status(500).json({ message: e.message }); }
+});
+
 export default router;

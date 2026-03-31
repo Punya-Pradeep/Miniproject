@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useNavigate, Link } from 'react-router-dom';
-import { LogIn, Lock, Shield } from 'lucide-react';
+import { LogIn, Lock, Shield, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -11,6 +11,7 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -41,7 +42,17 @@ export default function AdminLogin() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6rem 1rem 1rem' }}>
+
+      {/* Home Button */}
+      <div style={{ position: 'fixed', top: '1.25rem', left: '1.5rem' }}>
+        <Link to="/" style={{
+          display: 'flex', alignItems: 'center', gap: '8px',
+          color: '#f0f0f0', textDecoration: 'none', fontWeight: 700, fontSize: '1.1rem',
+        }}>
+          <span style={{ color: '#fff' }}>Panel</span><span style={{ color: '#FF6A00' }}>Q</span>
+        </Link>
+      </div>
       <motion.div 
         initial={{ opacity: 0, y: 20 }} 
         animate={{ opacity: 1, y: 0 }} 
@@ -131,14 +142,14 @@ export default function AdminLogin() {
             </label>
             <div style={{ position: 'relative' }}>
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
                 placeholder="••••••••"
                 style={{
                   width: '100%',
-                  padding: '0.875rem 1rem 0.875rem 2.75rem',
+                  padding: '0.875rem 2.75rem 0.875rem 2.75rem',
                   background: 'rgba(255, 255, 255, 0.05)',
                   border: '1px solid rgba(255, 106, 0, 0.3)',
                   borderRadius: '0.75rem',
@@ -158,6 +169,10 @@ export default function AdminLogin() {
                 }}
               />
               <Lock style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', width: '18px', height: '18px', color: '#FF6A00', opacity: 0.6 }} />
+              <button type="button" onClick={() => setShowPassword(p => !p)}
+                style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#999', display: 'flex', alignItems: 'center', padding: 0 }}>
+                {showPassword ? <EyeOff style={{ width: '18px', height: '18px' }} /> : <Eye style={{ width: '18px', height: '18px' }} />}
+              </button>
             </div>
           </div>
 
@@ -209,11 +224,8 @@ export default function AdminLogin() {
 
         {/* Footer Links */}
         <div style={{ marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(255, 106, 0, 0.1)', textAlign: 'center' }}>
-          <p style={{ color: '#666', fontSize: '0.9rem', margin: '0 0 1rem 0' }}>
+          <p style={{ color: '#666', fontSize: '0.9rem', margin: 0 }}>
             Not an admin? <Link to="/login" style={{ color: '#FF6A00', textDecoration: 'none', fontWeight: '600' }}>User Login</Link>
-          </p>
-          <p style={{ color: '#666', fontSize: '0.85rem', margin: 0 }}>
-            <Link to="/" style={{ color: '#FF6A00', textDecoration: 'none' }}>Back to Home</Link>
           </p>
         </div>
 

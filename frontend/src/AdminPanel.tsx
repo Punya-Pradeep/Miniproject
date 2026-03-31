@@ -43,6 +43,10 @@ export default function AdminPanel() {
   // Analytics
   const [analytics, setAnalytics] = useState({ scoreDistribution: [], avgComm: 0, avgTech: 0, avgConf: 0 });
 
+  // Reports
+  const [reportData, setReportData] = useState<any[]>([]);
+  const [reportLoading, setReportLoading] = useState(false);
+
   // Notifications
   const [notifMsg, setNotifMsg] = useState('');
 
@@ -97,6 +101,34 @@ export default function AdminPanel() {
         .catch(() => setLoading(false));
     }
   }, [activeTab]);
+
+  // Fetch Report
+  useEffect(() => {
+    if (activeTab === 'reports') {
+      setReportLoading(true);
+      fetch(`${API_BASE}/api/admin/report`, { headers: authHeaders() })
+        .then(r => r.json())
+        .then(data => { setReportData(Array.isArray(data) ? data : []); setReportLoading(false); })
+        .catch(() => setReportLoading(false));
+    }
+  }, [activeTab]);
+
+  const downloadCSV = () => {
+    const headers = ['Name', 'Email', 'Status', 'Joined', 'Total Interviews', 'Avg Score', 'Avg Communication', 'Avg Technical', 'Avg Confidence', 'Last Interview'];
+    const rows = reportData.map(u => [
+      u.name, u.email, u.status,
+      new Date(u.joinedAt).toLocaleDateString(),
+      u.totalInterviews, `${u.avgScore}%`,
+      `${u.avgComm}%`, `${u.avgTech}%`, `${u.avgConf}%`,
+      u.lastInterview ? new Date(u.lastInterview).toLocaleDateString() : 'N/A',
+    ]);
+    const csv = [headers, ...rows].map(r => r.map((v: any) => `"${v}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `panelq-user-report-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+  };
 
   // Fetch Analytics
   useEffect(() => {
@@ -252,8 +284,7 @@ export default function AdminPanel() {
 
       <main className={styles.main}>
         <div className={styles.header}>
-          <h1>Admin Panel</h1>
-          <span className={styles.time}>{new Date().toLocaleString()}</span>
+          <h1>Panel<span style={{ color: '#ff6a00' }}>Q</span></h1>
         </div>
 
         {/* Dashboard */}
@@ -414,20 +445,44 @@ export default function AdminPanel() {
         {/* Reports */}
         {activeTab === 'reports' && (
           <section className={styles.section}>
-            <h2>Reports</h2>
-            <div className={styles.reportGrid}>
-              {[
-                { name: 'User Report', type: 'CSV' },
-                { name: 'Interview Report', type: 'PDF' },
-                { name: 'Job Analytics', type: 'CSV' },
-              ].map((r, i) => (
-                <div key={i} className={styles.reportCard}>
-                  <FileText size={32} />
-                  <h3>{r.name}</h3>
-                  <button className={styles.btnSmall}><Download size={14} /> {r.type}</button>
-                </div>
-              ))}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+              <h2 style={{ margin: 0 }}>User Reports</h2>
+              <button className={styles.btnPrimary} onClick={downloadCSV} disabled={reportLoading || reportData.length === 0}>
+                <Download size={14} /> Download CSV
+              </button>
             </div>
+            {reportLoading ? (
+              <p style={{ color: '#666' }}>Loading report...</p>
+            ) : reportData.length === 0 ? (
+              <p style={{ color: '#666' }}>No users found.</p>
+            ) : (
+              <div className={styles.table}>
+                <div className={styles.tableHeader} style={{ gridTemplateColumns: '1fr 1.5fr 0.7fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 1fr' }}>
+                  <span>Name</span>
+                  <span>Email</span>
+                  <span>Status</span>
+                  <span>Interviews</span>
+                  <span>Avg Score</span>
+                  <span>Comm</span>
+                  <span>Tech</span>
+                  <span>Conf</span>
+                  <span>Last Interview</span>
+                </div>
+                {reportData.map((u, i) => (
+                  <div key={i} className={styles.tableRow} style={{ gridTemplateColumns: '1fr 1.5fr 0.7fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 1fr' }}>
+                    <span>{u.name}</span>
+                    <span style={{ fontSize: '0.8rem', color: '#aaa' }}>{u.email}</span>
+                    <span className={`${styles.badge} ${u.status === 'Active' ? styles.badgeGreen : styles.badgeRed}`}>{u.status}</span>
+                    <span>{u.totalInterviews}</span>
+                    <span className={styles.score}>{u.avgScore}%</span>
+                    <span>{u.avgComm}%</span>
+                    <span>{u.avgTech}%</span>
+                    <span>{u.avgConf}%</span>
+                    <span style={{ fontSize: '0.8rem', color: '#aaa' }}>{u.lastInterview ? new Date(u.lastInterview).toLocaleDateString() : '—'}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         )}
 

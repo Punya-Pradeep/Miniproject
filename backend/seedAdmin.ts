@@ -19,8 +19,8 @@ const seedAdmin = async () => {
     await mongoose.connect(process.env.MONGODB_URI!);
     console.log('Connected to MongoDB');
 
-    const adminEmail = 'admin@campus.com';
-    const adminPassword = 'Admin@123';
+    const adminEmail = 'admin2025@gmail.com';
+    const adminPassword = 'admin@123';
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(adminPassword, salt);

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   User, Mail, Shield, BarChart2, TrendingUp, Award,
   Clock, MessageSquare, Mic, Settings, LogOut, Trash2,
-  Play, ChevronDown, ChevronUp, Eye
+  Play, ChevronDown, ChevronUp, Eye, EyeOff
 } from 'lucide-react';
 import { useAuth } from './context/AuthContext';
 import styles from './UserProfile.module.css';
@@ -30,6 +30,7 @@ export default function UserProfile() {
   const [activeTab, setActiveTab] = useState<'history' | 'settings'>('history');
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
   const [pwMsg, setPwMsg] = useState('');
+  const [showPw, setShowPw] = useState({ current: false, next: false, confirm: false });
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const chartRef = useRef<HTMLCanvasElement>(null);
 
@@ -286,14 +287,35 @@ export default function UserProfile() {
                 <h3 className={styles.settingsTitle}><Shield size={16} /> Change Password</h3>
                 <form className={styles.form} onSubmit={handlePasswordChange}>
                   <label>Current Password</label>
-                  <input type="password" className={styles.input} value={pwForm.current}
-                    onChange={e => setPwForm(p => ({ ...p, current: e.target.value }))} />
+                  <div style={{ position: 'relative' }}>
+                    <input type={showPw.current ? 'text' : 'password'} className={styles.input} value={pwForm.current}
+                      onChange={e => setPwForm(p => ({ ...p, current: e.target.value }))}
+                      style={{ paddingRight: '2.5rem', width: '100%', boxSizing: 'border-box' }} />
+                    <button type="button" onClick={() => setShowPw(p => ({ ...p, current: !p.current }))}
+                      style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#666', display: 'flex', alignItems: 'center', padding: 0 }}>
+                      {showPw.current ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                   <label>New Password</label>
-                  <input type="password" className={styles.input} value={pwForm.next}
-                    onChange={e => setPwForm(p => ({ ...p, next: e.target.value }))} />
+                  <div style={{ position: 'relative' }}>
+                    <input type={showPw.next ? 'text' : 'password'} className={styles.input} value={pwForm.next}
+                      onChange={e => setPwForm(p => ({ ...p, next: e.target.value }))}
+                      style={{ paddingRight: '2.5rem', width: '100%', boxSizing: 'border-box' }} />
+                    <button type="button" onClick={() => setShowPw(p => ({ ...p, next: !p.next }))}
+                      style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#666', display: 'flex', alignItems: 'center', padding: 0 }}>
+                      {showPw.next ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                   <label>Confirm Password</label>
-                  <input type="password" className={styles.input} value={pwForm.confirm}
-                    onChange={e => setPwForm(p => ({ ...p, confirm: e.target.value }))} />
+                  <div style={{ position: 'relative' }}>
+                    <input type={showPw.confirm ? 'text' : 'password'} className={styles.input} value={pwForm.confirm}
+                      onChange={e => setPwForm(p => ({ ...p, confirm: e.target.value }))}
+                      style={{ paddingRight: '2.5rem', width: '100%', boxSizing: 'border-box' }} />
+                    <button type="button" onClick={() => setShowPw(p => ({ ...p, confirm: !p.confirm }))}
+                      style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#666', display: 'flex', alignItems: 'center', padding: 0 }}>
+                      {showPw.confirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                   {pwMsg && <p className={styles.msg}>{pwMsg}</p>}
                   <button className={styles.saveBtn} type="submit">Update Password</button>
                 </form>
